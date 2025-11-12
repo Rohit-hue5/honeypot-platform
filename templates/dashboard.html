@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Honeypot Platform{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <h1>Security Dashboard</h1>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Total Attacks</h3>
+            <p class="stat-number">{{ total_attacks }}</p>
+        </div>
+        
+        <div class="stat-card">
+            <h3>Unique IPs</h3>
+            <p class="stat-number">{{ unique_ips }}</p>
+        </div>
+        
+        <div class="stat-card">
+            <h3>Last 24 Hours</h3>
+            <p class="stat-number">{{ recent_attacks }}</p>
+        </div>
+        
+        <div class="stat-card">
+            <h3>Active Honeypots</h3>
+            <p class="stat-number">{{ honeypots|length }}</p>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h2>Honeypot Status</h2>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Honeypot</th>
+                    <th>Status</th>
+                    <th>Connections</th>
+                    <th>Last Updated</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for hp in honeypots %}
+                <tr>
+                    <td>{{ hp.name }}</td>
+                    <td>
+                        <span class="status status-{{ hp.status }}">
+                            {{ hp.status }}
+                        </span>
+                    </td>
+                    <td>{{ hp.total_connections }}</td>
+                    <td>{{ hp.last_updated.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="section">
+        <h2>Top Attackers</h2>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>IP Address</th>
+                    <th>Attack Count</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ip, count in top_attackers %}
+                <tr>
+                    <td>{{ ip }}</td>
+                    <td>{{ count }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="section">
+        <h2>Top Targeted Ports</h2>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Port</th>
+                    <th>Hit Count</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for port, count in top_ports %}
+                <tr>
+                    <td>{{ port }}</td>
+                    <td>{{ count }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="section">
+        <h2>Recent Attacks</h2>
+        <div id="recent-attacks">
+            <p>Loading...</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function loadRecentAttacks() {
+    fetch('/dashboard/attacks/recent')
+        .then(response => response.json())
+        .then(data => {
+            const container = document.getElementById('recent-attacks');
+            if (data.length === 0) {
+                container.innerHTML = '<p>No recent attacks</p>';
+                return;
+            }
+            
+            let html = '<table class="data-table"><thead><tr>' +
+                      '<th>Time</th><th>Source IP</th><th>Port</th>' +
+                      '<th>Type</th><th>Protocol</th></tr></thead><tbody>';
+            
+            data.forEach(attack => {
+                const time = new Date(attack.timestamp).toLocaleString();
+                html += `<tr>
+                    <td>${time}</td>
+                    <td>${attack.source_ip}</td>
+                    <td>${attack.destination_port}</td>
+                    <td>${attack.attack_type || 'N/A'}</td>
+                    <td>${attack.protocol || 'N/A'}</td>
+                </tr>`;
+            });
+            
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        })
+        .catch(error => console.error('Error:', error));
+}
+
+loadRecentAttacks();
+setInterval(loadRecentAttacks, 30000);
+</script>
+{% endblock %}

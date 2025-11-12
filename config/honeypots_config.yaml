@@ -1,0 +1,37 @@
+# Honeypot Configuration
+
+honeypots:
+  cowrie:
+    enabled: true
+    name: "Cowrie SSH/Telnet"
+    type: "ssh"
+    ports:
+      ssh: 2222
+      telnet: 2223
+    log_path: "/home/cowrie/cowrie/var/log/cowrie"
+    description: "Medium interaction SSH and Telnet honeypot"
+    
+  network_monitor:
+    enabled: true
+    name: "Network Monitor"
+    type: "network"
+    monitored_ports: [21, 23, 25, 80, 443, 3306, 5432, 8080]
+    description: "Monitors network traffic on common ports"
+    
+  wireless_monitor:
+    enabled: true
+    name: "Wireless Monitor"
+    type: "wireless"
+    interface: "wlan0"
+    monitor_interface: "wlan0mon"
+    description: "Monitors wireless attacks and fake APs"
+
+alerts:
+  enable_email: false
+  email_address: "admin@example.com"
+  enable_slack: false
+  slack_webhook: ""
+  
+database:
+  max_attacks_stored: 10000
+  auto_cleanup_days: 30
